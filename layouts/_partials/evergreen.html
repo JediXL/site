@@ -7,7 +7,12 @@
     {{- $parts := split $newest.Title " " }}
     {{- $icon := index $parts 0 }}
     {{- $label := $newest.Params.evergreenLabel | default "流水残心" }}
-    {{- $journalActive := or (gt (int ($.Param "journalYear") | default 0) 0) (eq $.Layout "journal-redirect") }}
+    {{- $pageYear := int ($.Param "journalYear") | default 0 }}
+    {{- $shownYear := $newest.Params.journalYear }}
+    {{- if gt $pageYear 0 }}
+        {{- $shownYear = $pageYear }}
+    {{- end }}
+    {{- $journalActive := or (gt $pageYear 0) (eq $.Layout "journal-redirect") }}
     <div class="evergreen-journal{{- if $journalActive }} active{{- end }}">
         <a class="evergreen-journal-main" href="{{ $newest.RelPermalink }}"{{- if $journalActive }} aria-current="page"{{- end }}>
             <span class="evergreen-icon" aria-hidden="true">{{ $icon }}</span>
@@ -15,6 +20,7 @@
         </a>
         <details class="evergreen-years">
             <summary aria-label="按年份选择流水残心">
+                <span class="evergreen-year-current">{{ $shownYear }}</span>
                 <span class="evergreen-year-caret" aria-hidden="true"></span>
             </summary>
             <div class="evergreen-year-menu" role="list">
