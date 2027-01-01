@@ -78,10 +78,11 @@
 
 .evergreen-years > summary {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
   gap: 0.28rem;
-  width: 3.55rem;
+  width: 3.9rem;
   height: 1.5rem;
   margin: 0;
   padding: 0 0.38rem 0 0.42rem;
@@ -93,6 +94,8 @@
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  word-break: keep-all;
   border: var(--rule-minor) solid var(--line);
   border-radius: 0;
   background: var(--theme);
@@ -115,11 +118,15 @@
 }
 
 .evergreen-year-current {
+  flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .evergreen-year-caret {
   display: block;
+  flex: 0 0 auto;
   width: 0.32rem;
   height: 0.32rem;
   margin-top: -0.1rem;
@@ -148,7 +155,7 @@
 .evergreen-year-menu {
   display: flex;
   flex-direction: column;
-  width: 3.55rem;
+  width: 3.9rem;
   margin: 0.28rem 0 0;
   padding: 0;
   border: var(--rule-minor) solid var(--line);
@@ -171,6 +178,8 @@
   line-height: 1.2;
   letter-spacing: 0.04em;
   text-align: center;
+  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .evergreen-year-menu a:last-child {
@@ -208,13 +217,18 @@
     gap: 1.35rem 2rem;
   }
 
-  .evergreen-nav a,
+  .evergreen-nav > a,
   .evergreen-journal {
     width: auto;
     min-width: 4rem;
   }
 
+  .evergreen-year-menu a {
+    min-width: 0;
+    width: 100%;
+  }
+
   .evergreen-year-menu {
-    width: 3.55rem;
+    width: 3.9rem;
   }
 }
