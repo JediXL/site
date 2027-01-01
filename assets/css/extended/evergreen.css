@@ -156,12 +156,18 @@
   display: flex;
   flex-direction: column;
   width: 3.9rem;
+  max-height: calc(5 * (0.68rem + 0.9rem + var(--rule-minor)) - var(--rule-minor) + 2 * var(--rule-minor));
   margin: 0.28rem 0 0;
   padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: var(--rule-minor) solid var(--line);
   border-radius: 0;
   background: var(--theme);
   box-shadow: var(--rule-minor) var(--rule-minor) 0 var(--shadow);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .evergreen-year-menu a {
