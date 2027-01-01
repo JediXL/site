@@ -1,8 +1,32 @@
-{{- $notes := where site.RegularPages "Params.evergreen" true }}
-{{- $notes = sort $notes "Params.evergreenOrder" "asc" }}
-{{- if $notes }}
+{{- $notes := sort (where site.RegularPages "Params.evergreen" true) "Params.evergreenOrder" "asc" }}
+{{- $journals := sort (where site.RegularPages "Params.journalYear" ">" 0) "Params.journalYear" "desc" }}
+{{- if or $notes $journals }}
 <nav class="evergreen-nav" aria-label="常青笔记">
+    {{- with $journals }}
+    {{- $newest := index . 0 }}
+    {{- $parts := split $newest.Title " " }}
+    {{- $icon := index $parts 0 }}
+    {{- $label := $newest.Params.evergreenLabel | default "流水残心" }}
+    {{- $journalActive := or (gt (int ($.Param "journalYear") | default 0) 0) (eq $.Layout "journal-redirect") }}
+    <div class="evergreen-journal{{- if $journalActive }} active{{- end }}">
+        <a class="evergreen-journal-main" href="{{ $newest.RelPermalink }}"{{- if $journalActive }} aria-current="page"{{- end }}>
+            <span class="evergreen-icon" aria-hidden="true">{{ $icon }}</span>
+            <span class="evergreen-label">{{ $label }}</span>
+        </a>
+        <details class="evergreen-years">
+            <summary aria-label="按年份选择流水残心">
+                <span class="evergreen-year-caret" aria-hidden="true"></span>
+            </summary>
+            <div class="evergreen-year-menu" role="list">
+                {{- range . }}
+                <a role="listitem" href="{{ .RelPermalink }}"{{- if eq .RelPermalink $.RelPermalink }} class="active" aria-current="page"{{- end }}>{{ .Params.journalYear }}</a>
+                {{- end }}
+            </div>
+        </details>
+    </div>
+    {{- end }}
     {{- range $notes }}
+    {{- if not .Params.journalYear }}
     {{- $parts := split .Title " " }}
     {{- $icon := index $parts 0 }}
     {{- $label := delimit (after 1 $parts) " " }}
@@ -10,6 +34,7 @@
         <span class="evergreen-icon" aria-hidden="true">{{ $icon }}</span>
         <span class="evergreen-label">{{ $label | default .Title }}</span>
     </a>
+    {{- end }}
     {{- end }}
 </nav>
 {{- end }}

@@ -1,0 +1,16 @@
+{{- $journals := sort (where site.RegularPages "Params.journalYear" ">" 0) "Params.journalYear" "desc" }}
+{{- $newest := index $journals 0 }}
+<!DOCTYPE html>
+<html lang="{{ site.Language }}" dir="{{ site.Language.Direction | default "auto" }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ .Title }} | {{ site.Title }}</title>
+    <link rel="canonical" href="{{ $newest.Permalink }}">
+    <meta http-equiv="refresh" content="0; url={{ $newest.RelPermalink }}">
+    <script>location.replace({{ $newest.RelPermalink | jsonify | safeJS }});</script>
+</head>
+<body>
+    <p><a href="{{ $newest.RelPermalink }}">{{ $newest.Title }}</a></p>
+</body>
+</html>

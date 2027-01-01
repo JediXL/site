@@ -10,7 +10,8 @@
   gap: 1.85rem;
 }
 
-.evergreen-nav a {
+.evergreen-nav a,
+.evergreen-journal-main {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,21 +39,93 @@
 }
 
 .evergreen-nav a:hover .evergreen-icon,
-.evergreen-nav a:focus-visible .evergreen-icon {
+.evergreen-nav a:focus-visible .evergreen-icon,
+.evergreen-journal-main:hover .evergreen-icon,
+.evergreen-journal-main:focus-visible .evergreen-icon {
   border-color: var(--ember);
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--ember);
 }
 
-.evergreen-nav a.active {
+.evergreen-nav a.active,
+.evergreen-journal.active .evergreen-journal-main {
   color: var(--primary);
   font-weight: 700;
   text-decoration: none;
 }
 
-.evergreen-nav a.active .evergreen-icon {
+.evergreen-nav a.active .evergreen-icon,
+.evergreen-journal.active .evergreen-icon {
   background: #fff;
   border-width: 3px;
+}
+
+.evergreen-journal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.evergreen-years {
+  margin-top: 0.35rem;
+}
+
+.evergreen-years > summary {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.1rem;
+  margin: 0 auto;
+  list-style: none;
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.evergreen-years > summary::-webkit-details-marker {
+  display: none;
+}
+
+.evergreen-year-caret {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 0.32rem solid transparent;
+  border-right: 0.32rem solid transparent;
+  border-top: 0.38rem solid currentColor;
+}
+
+.evergreen-years[open] .evergreen-year-caret {
+  transform: rotate(180deg);
+}
+
+.evergreen-year-menu {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.2rem);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  min-width: 4.4rem;
+  padding: 0.3rem;
+  border: var(--rule-minor) solid var(--line);
+  background: var(--theme);
+  box-shadow: var(--rule-minor) var(--rule-minor) 0 var(--shadow);
+  transform: translateX(-50%);
+}
+
+.evergreen-year-menu a {
+  width: auto;
+  min-width: 3.6rem;
+  padding: 0.28rem 0.4rem;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.evergreen-year-menu a.active {
+  font-weight: 700;
+  background: var(--entry);
 }
 
 @media screen and (max-width: 1180px) {
@@ -68,8 +141,13 @@
     gap: 1.35rem 2rem;
   }
 
-  .evergreen-nav a {
+  .evergreen-nav a,
+  .evergreen-journal {
     width: auto;
     min-width: 4rem;
+  }
+
+  .evergreen-year-menu {
+    top: calc(100% + 0.35rem);
   }
 }

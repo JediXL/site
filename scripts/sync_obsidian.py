@@ -23,10 +23,14 @@ VAULT = Path(
 
 # Evergreen notes stay on their original paths. The wasteland folder is where
 # new essays are written; those are created on the blog when they do not exist yet.
+# Yearly 流水残心 notes live in JOURNAL_DIR; a new year is picked up from the filename.
 WASTELAND = VAULT / "🔥 浓雾荒原"
+JOURNAL_DIR = VAULT / "🌊 流水残心"
 POSTS_DIR = ROOT / "content/posts"
 EVERGREEN_STEMS = {"好东西", "它山之石", "流水残心"}
 MEDIA_SUFFIXES = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"}
+JOURNAL_YEAR = re.compile(r"(20\d{2})")
+JOURNAL_SUMMARY = "我自己的生活流水账，随便记记，大概是荒原上的化石"
 
 # source note -> blog post. The blog file must already contain Hugo front matter.
 POSTS = [
@@ -37,10 +41,6 @@ POSTS = [
     (
         VAULT / "🪨 它山之石.md",
         ROOT / "content/posts/它山之石.md",
-    ),
-    (
-        VAULT / "🌊  流水残心.md",
-        ROOT / "content/posts/流水残心.md",
     ),
 ]
 
@@ -223,6 +223,65 @@ def note_stem(path: Path) -> str:
     return path.parent.name if path.name == "index.md" else path.stem
 
 
+def is_journal_note(path: Path) -> bool:
+    return "流水残心" in path.stem
+
+
+def journal_year(path: Path) -> str | None:
+    match = JOURNAL_YEAR.search(path.stem)
+    return match.group(1) if match else None
+
+
+def journal_blog_target(year: str) -> Path:
+    return POSTS_DIR / f"{year}流水残心.md"
+
+
+def journal_front(year: str) -> str:
+    return (
+        "---\n"
+        f"title: 🌊 {year}流水残心\n"
+        f"date: {year}-01-01T00:00:00+08:00\n"
+        "draft: false\n"
+        "tags:\n"
+        "  - 流水残心\n"
+        "evergreen: true\n"
+        "evergreenOrder: 1\n"
+        "hiddenInHomeList: true\n"
+        f"journalYear: {year}\n"
+        "evergreenLabel: 流水残心\n"
+        f"summary: {JOURNAL_SUMMARY}\n"
+        "---\n"
+    )
+
+
+def journal_sources() -> list[tuple[str, Path, Path]]:
+    if not JOURNAL_DIR.is_dir():
+        raise SystemExit(f"找不到流水残心文件夹：{JOURNAL_DIR}")
+    found: list[tuple[str, Path, Path]] = []
+    seen: dict[str, Path] = {}
+    for path in sorted(JOURNAL_DIR.glob("*.md")):
+        if not is_journal_note(path):
+            continue
+        year = journal_year(path)
+        if not year:
+            raise SystemExit(f"流水残心笔记缺少年份：{path}")
+        if year in seen:
+            raise SystemExit(f"同一年有两篇流水残心：{seen[year].name} 与 {path.name}")
+        seen[year] = path
+        found.append((year, path, journal_blog_target(year)))
+    if not found:
+        raise SystemExit(f"流水残心文件夹里没有按年命名的笔记：{JOURNAL_DIR}")
+    return found
+
+
+def ensure_journal_post(year: str, target: Path) -> None:
+    if target.exists():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(journal_front(year) + "\n", encoding="utf-8")
+    print(f"created {target.relative_to(ROOT)}")
+
+
 def blog_target(source: Path) -> Path:
     stem = note_stem(source)
     bundled = POSTS_DIR / stem / "index.md"
@@ -305,7 +364,8 @@ def copy_media(source: Path, target: Path) -> None:
 
 
 def sync_wasteland(source: Path, notes: dict[str, Path]) -> None:
-    if note_stem(source) in EVERGREEN_STEMS:
+    stem = note_stem(source)
+    if stem in EVERGREEN_STEMS or "流水残心" in stem:
         return
     target = blog_target(source)
     text = source.read_text(encoding="utf-8")
@@ -335,7 +395,7 @@ def sync_one(source: Path, target: Path, notes: dict[str, Path]) -> bool:
     current = target.read_text(encoding="utf-8")
     front = split_front_matter(current)
     body = convert_body(source.read_text(encoding="utf-8"), notes)
-    if "流水残心" in source.stem:
+    if is_journal_note(source):
         body = redact_private(normalize_log_lines(body))
     if current[len(front) :].strip() == body:
         print(f"unchanged {target.relative_to(ROOT)}")
@@ -351,6 +411,9 @@ def main() -> int:
         raise SystemExit(f"找不到浓雾荒原文件夹：{WASTELAND}")
     notes = note_index(VAULT)
     for source, target in POSTS:
+        sync_one(source, target, notes)
+    for year, source, target in journal_sources():
+        ensure_journal_post(year, target)
         sync_one(source, target, notes)
     for source in sorted(WASTELAND.rglob("*.md")):
         if any(part in SKIP_DIRS for part in source.parts):

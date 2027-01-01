@@ -288,7 +288,8 @@ h3,
   text-decoration-color: var(--ember);
 }
 
-.evergreen-nav a.active {
+.evergreen-nav a.active,
+.evergreen-journal.active .evergreen-journal-main {
   color: var(--primary);
   font-weight: 700;
   text-decoration: none;
